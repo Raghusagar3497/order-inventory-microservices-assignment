@@ -1,0 +1,33 @@
+server:
+  port: 8999
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:orderdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+  config:
+    import: "optional:configserver:"
+
+inventory:
+  service:
+    url: http://localhost:8089
+
+# Resilience4J Configuration (YAML format)
+resilience4j:
+  circuitbreaker:
+    instances:
+      inventoryServiceBreaker:
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 10
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: "30s"
+        ignoreExceptions:
+          - "com.assignment.order.exception.InsufficientStockException"
